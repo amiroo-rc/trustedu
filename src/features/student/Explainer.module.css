@@ -1,0 +1,113 @@
+.titleIcon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.stage {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background:
+    radial-gradient(80% 90% at 85% 0%, color-mix(in srgb, var(--brand) 30%, transparent), transparent 60%),
+    radial-gradient(60% 70% at 0% 100%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 60%),
+    #121528;
+  color: #f4f5fb;
+  aspect-ratio: 16 / 10;
+  min-height: 280px;
+}
+
+.stageInner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 24px;
+  text-align: center;
+}
+
+.prompt {
+  font-size: clamp(16px, 2.4vw, 20px);
+  opacity: 0.7;
+}
+
+.visual {
+  width: min(380px, 90%);
+  padding: 14px;
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.94);
+  color: #161a2c;
+  --surface-sunken: #eceae4;
+  --border-strong: #d4cbb8;
+  --ink: #161a2c;
+  --ink-2: #4a4f66;
+  --ink-3: #7d8197;
+  --brand: #0f766e;
+  --brand-soft: #dcf1ec;
+  --brand-ink: #0b5751;
+  --sun: #f2b234;
+  --sun-soft: #fdf1d4;
+  --accent: #f26b4f;
+}
+
+.caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  font-size: clamp(19px, 3vw, 26px);
+  font-weight: 600;
+  line-height: 1.35;
+  max-width: 30em;
+  animation: fade-up var(--dur-slow) var(--ease);
+}
+
+.stepBadge {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.segments {
+  flex: 1;
+  display: flex;
+  gap: 6px;
+}
+
+.segment {
+  flex: 1;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunken);
+  overflow: hidden;
+  position: relative;
+}
+
+.segment span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--brand);
+  border-radius: inherit;
+}
+
+.segDone span {
+  width: 100%;
+}
