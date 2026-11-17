@@ -15,9 +15,9 @@ const CLASS_8C: ClassInfo = { id: 'class-8c', name: '8c', subject: { en: 'Mathem
 export const DEMO_CLASSES: ClassInfo[] = [CLASS_7A, DEMO_CLASS, CLASS_8C];
 export const LIVE_STUDENT_ID = 'student-live';
 
-type Persona = 'strong' | 'steady' | 'gap' | 'anxious' | 'careless';
+export type Persona = 'strong' | 'steady' | 'gap' | 'anxious' | 'careless';
 
-interface PersonaSpec {
+export interface PersonaSpec {
   /** Probability of a correct first attempt per difficulty 1/2/3. */
   accuracy: [number, number, number];
   rtSec: [number, number];
@@ -33,7 +33,7 @@ interface PersonaSpec {
   weakSkill?: SkillId;
 }
 
-const PERSONAS: Record<Persona, PersonaSpec> = {
+export const PERSONAS: Record<Persona, PersonaSpec> = {
   strong: { accuracy: [0.97, 0.92, 0.82], rtSec: [12, 30], wrongRtSec: [15, 35], firstInputSec: [3, 8], hintBeforeTry: 0.02, skip: 0, edits: [0, 1], affectMessage: 0, question: 0.05, quickFix: 0.6, preferSlip: 0.7 },
   steady: { accuracy: [0.88, 0.72, 0.55], rtSec: [18, 45], wrongRtSec: [20, 50], firstInputSec: [4, 12], hintBeforeTry: 0.08, skip: 0.02, edits: [0, 2], affectMessage: 0, question: 0.1, quickFix: 0.35, preferSlip: 0.5 },
   gap: { accuracy: [0.6, 0.3, 0.12], rtSec: [35, 70], wrongRtSec: [45, 100], firstInputSec: [6, 18], hintBeforeTry: 0.1, skip: 0.05, edits: [1, 3], affectMessage: 0.03, question: 0.35, quickFix: 0.05, preferSlip: 0.1 },
@@ -94,21 +94,21 @@ const ROSTER_8C: RosterEntry[] = [
   { name: 'Nora', persona: 'strong' },
 ];
 
-const AFFECT_LINES = [
+export const AFFECT_LINES = [
   'Ich kann das einfach nicht.',
   'I always get these wrong, I hate maths',
   'ich hab Angst vor der Klassenarbeit',
   'Sorry, ich bin zu dumm dafür',
   'I am so nervous, I don’t get it',
 ];
-const QUESTIONS = [
+export const QUESTIONS = [
   'Warum braucht man einen gemeinsamen Nenner?',
   'Why does minus times minus give plus?',
   'Was heißt nochmal Grundwert?',
   'How do I know which side to move x to?',
 ];
 
-function wrongAnswer(task: Task, rnd: ReturnType<typeof prng>, preferSlip: number): { answer: string; kind?: 'concept' | 'slip'; id?: string } {
+export function wrongAnswer(task: Task, rnd: ReturnType<typeof prng>, preferSlip: number): { answer: string; kind?: 'concept' | 'slip'; id?: string } {
   const ms = task.misconceptions ?? [];
   const wantSlip = rnd.chance(preferSlip);
   const match = ms.find((m) => (wantSlip ? m.kind === 'slip' : m.kind === 'concept')) ?? (rnd.chance(0.6) ? ms[0] : undefined);
@@ -244,6 +244,13 @@ export interface SeedData {
   events: InteractionEvent[];
 }
 
+const studentIdOf = (name: string) => `student-${name.toLowerCase()}`;
+
+/** The persona a seeded student follows (also used by the live-lesson simulation). */
+export function personaFor(studentId: string): RosterEntry | null {
+  return [...ROSTER, ...ROSTER_7A, ...ROSTER_8C].find((r) => studentIdOf(r.name) === studentId) ?? null;
+}
+
 export function createSeed(now: number = Date.now()): SeedData {
   const base = Math.floor(now / 3_600_000) * 3_600_000;
   // 7b keeps its original ids and seeds, so stored demo progress stays valid.
@@ -257,7 +264,7 @@ export function createSeed(now: number = Date.now()): SeedData {
   for (const g of groups) {
     g.roster.forEach((r, i) => {
       const profile: StudentProfile = {
-        id: `student-${r.name.toLowerCase()}`,
+        id: studentIdOf(r.name),
         displayName: r.name,
         classId: g.classInfo.id,
         avatarHue: (i * 47 + 12 + g.hueShift) % 360,

@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { ClassInfo, InteractionEvent, LearnerSnapshot, StudentProfile } from '@/domain/types';
+import type { LessonState } from './repository/liveLesson';
 import { useServices } from './ServicesProvider';
 
 export interface StudentInsights {
@@ -157,4 +158,13 @@ export function useTeacherOverview(): TeacherOverview {
   }, [repo, learnerModel]);
 
   return state;
+}
+
+const NO_LESSON: LessonState = { running: false, classId: null, skill: null, startedAt: null, students: 0 };
+const noSubscribe = () => () => {};
+
+/** State of the simulated live lesson (always "not running" with a real backend). */
+export function useLiveLesson(): LessonState {
+  const { liveLesson } = useServices();
+  return useSyncExternalStore(liveLesson?.subscribe ?? noSubscribe, liveLesson?.getState ?? (() => NO_LESSON));
 }

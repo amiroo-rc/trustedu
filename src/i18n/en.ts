@@ -330,6 +330,22 @@ export const en = {
       statHelp: 'Need help',
     },
     live: 'Live',
+    lesson: {
+      start: 'Start live lesson',
+      startHint: 'Simulates this class working on one topic in real time.',
+      stop: 'End lesson',
+      title: 'Classroom, live',
+      hint: 'Simulated lesson on {skill}. A seat flashes when its student answers.',
+      stat: '{working} of {total} working · {solved} tasks solved',
+      status: {
+        ready: 'Getting ready',
+        working: 'Working',
+        retry: 'Try {n}',
+        solved: 'Solved',
+        missed: 'Not solved',
+        skipped: 'Skipped',
+      },
+    },
     alerts: {
       title: 'Happening now',
       hint: 'TrustEdu tells you when someone needs you.',

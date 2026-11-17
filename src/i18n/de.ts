@@ -331,6 +331,22 @@ export const de: Dict = {
       statHelp: 'Brauchen Hilfe',
     },
     live: 'Live',
+    lesson: {
+      start: 'Live-Stunde starten',
+      startHint: 'Simuliert, wie diese Klasse in Echtzeit an einem Thema arbeitet.',
+      stop: 'Stunde beenden',
+      title: 'Klassenzimmer, live',
+      hint: 'Simulierte Stunde zu {skill}. Ein Platz leuchtet auf, wenn dort geantwortet wird.',
+      stat: '{working} von {total} arbeiten · {solved} Aufgaben gelöst',
+      status: {
+        ready: 'Macht sich bereit',
+        working: 'Arbeitet',
+        retry: '{n}. Versuch',
+        solved: 'Gelöst',
+        missed: 'Nicht gelöst',
+        skipped: 'Übersprungen',
+      },
+    },
     alerts: {
       title: 'Gerade jetzt',
       hint: 'TrustEdu meldet sich, wenn jemand Sie braucht.',

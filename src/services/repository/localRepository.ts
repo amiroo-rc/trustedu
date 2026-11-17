@@ -102,6 +102,17 @@ export class LocalRepository implements InteractionRepository {
     return event;
   }
 
+  /**
+   * Adds an event that lives only in this tab's memory: not stored, not sent
+   * to other tabs. Used by the live-lesson simulation.
+   */
+  ingest(input: NewInteractionEvent): InteractionEvent {
+    const event = { ...input, id: createId('sim'), at: input.at ?? Date.now() } as InteractionEvent;
+    this.add(event);
+    this.emit(event.studentId);
+    return event;
+  }
+
   subscribe(listener: ChangeListener): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);

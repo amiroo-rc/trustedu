@@ -4,10 +4,11 @@ import { SKILLS } from '@/content';
 import type { LearnerSnapshot, PrimaryState } from '@/domain/types';
 import { useI18n } from '@/i18n';
 import { mean } from '@/lib/stats';
-import { useClassInsights, type ClassRow } from '@/services/hooks';
+import { useClassInsights, useLiveLesson, type ClassRow } from '@/services/hooks';
 import { useServices } from '@/services/ServicesProvider';
-import { Avatar, Badge, Icon, Segmented, cx, type IconName } from '@/ui';
+import { Avatar, Badge, Button, Icon, Segmented, cx, type IconName } from '@/ui';
 import { Sparkline } from '../shared/charts';
+import { Classroom } from './Classroom';
 import { STATE_META, StateChip, evidenceText } from '../shared/states';
 import { STATE_ORDER, avgMastery, severity } from './stats';
 import s from './Teacher.module.css';
@@ -25,12 +26,14 @@ function rollingAccuracy(snap: LearnerSnapshot, window = 4): number[] {
 export function TeacherDashboard() {
   const i18n = useI18n();
   const { t, pick, pct, ago } = i18n;
-  const { session } = useServices();
+  const { session, liveLesson } = useServices();
+  const lesson = useLiveLesson();
   const { classId = session.classId } = useParams();
   const { loading, classInfo, rows, justUpdated } = useClassInsights(classId);
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
   const [view, setView] = useState<'cards' | 'heatmap'>('cards');
+  const lessonHere = lesson.running && lesson.classId === classId;
 
   const sorted = useMemo(
     () =>
@@ -79,10 +82,24 @@ export function TeacherDashboard() {
           </h1>
           <p className={cx('muted', s.intro)}>{t('teacher.intro')}</p>
         </div>
-        <Badge tone="ok" className={s.liveBadge}>
-          <span className="live-dot" /> {t('teacher.live')}
-        </Badge>
+        <div className={s.headActions}>
+          {liveLesson &&
+            (lessonHere ? (
+              <Button size="sm" icon="pause" onClick={() => liveLesson.stop()}>
+                {t('teacher.lesson.stop')}
+              </Button>
+            ) : (
+              <Button size="sm" variant="primary" icon="play" disabled={loading} onClick={() => liveLesson.start(classId, rows.map((r) => r.profile))} title={t('teacher.lesson.startHint')}>
+                {t('teacher.lesson.start')}
+              </Button>
+            ))}
+          <Badge tone="ok" className={s.liveBadge}>
+            <span className="live-dot" /> {t('teacher.live')}
+          </Badge>
+        </div>
       </header>
+
+      {lessonHere && <Classroom rows={rows} lesson={lesson} />}
 
 
       <div className={s.topGrid}>

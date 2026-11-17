@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { HttpLearnerModel, LocalLearnerModel, type LearnerModel } from './learner-model';
+import { LiveLesson } from './repository/liveLesson';
 import { LocalRepository } from './repository/localRepository';
 import { createSeed, DEMO_CLASS, LIVE_STUDENT_ID } from './repository/seed';
 import { SupabaseRepository } from './repository/supabaseRepository';
@@ -10,6 +11,8 @@ export interface Services {
   repo: InteractionRepository;
   learnerModel: LearnerModel;
   tutor: TutorService;
+  /** Demo only: simulated classmates working in real time. Null with a real backend. */
+  liveLesson: LiveLesson | null;
   /** Who is signed in. In production this comes from auth (Supabase Auth / school SSO). */
   session: { studentId: string; classId: string };
 }
@@ -27,7 +30,9 @@ export function createServices(env: ImportMetaEnv = import.meta.env): Services {
 
   const tutor: TutorService = env.VITE_TUTOR_URL ? new HttpTutor(env.VITE_TUTOR_URL) : new LocalTutor();
 
-  return { repo, learnerModel, tutor, session: { studentId: LIVE_STUDENT_ID, classId: DEMO_CLASS.id } };
+  const liveLesson = repo instanceof LocalRepository ? new LiveLesson((e) => repo.ingest(e)) : null;
+
+  return { repo, learnerModel, tutor, liveLesson, session: { studentId: LIVE_STUDENT_ID, classId: DEMO_CLASS.id } };
 }
 
 const ServicesContext = createContext<Services | null>(null);

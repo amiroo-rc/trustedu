@@ -669,3 +669,160 @@
 .classOpen {
   align-self: flex-start;
 }
+
+/* ---------- live lesson ---------- */
+.headActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.classroom {
+  margin-bottom: 16px;
+}
+
+.classroomHead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.classroomStat {
+  color: var(--ink-2);
+}
+
+.seats {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 8px;
+}
+
+.seat {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: border-color var(--dur) var(--ease);
+}
+
+.seat:hover {
+  border-color: var(--border-strong);
+}
+
+.seat_ready {
+  opacity: 0.55;
+}
+
+.seat_retry,
+.seat_missed {
+  border-color: color-mix(in srgb, var(--state-careless) 45%, var(--border));
+}
+
+.seatText {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+  font-size: 14px;
+}
+
+.seatText strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+
+.seatDot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.seatStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink-3);
+}
+
+.seat_solved .seatStatus {
+  color: var(--success);
+}
+
+.seat_retry .seatStatus,
+.seat_missed .seatStatus {
+  color: var(--state-careless);
+}
+
+.seatScore {
+  position: relative;
+  flex: none;
+}
+
+/* three dots that blink while a student is working */
+.typing {
+  width: 14px;
+  height: 4px;
+  margin-left: 2px;
+  background: radial-gradient(circle, currentColor 1.5px, transparent 2px) 0 0 / 5px 4px repeat-x;
+  animation: seat-typing 1.2s steps(4) infinite;
+}
+
+@keyframes seat-typing {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 -20% 0 0);
+  }
+}
+
+.seatFlash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  animation: seat-flash 1.6s var(--ease);
+}
+
+.flashOk {
+  background: var(--success);
+}
+
+.flashMiss {
+  background: var(--state-careless);
+}
+
+@keyframes seat-flash {
+  from {
+    opacity: 0.28;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .typing,
+  .seatFlash {
+    animation: none;
+  }
+}

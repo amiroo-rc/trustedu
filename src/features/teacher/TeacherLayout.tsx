@@ -1,6 +1,8 @@
+import { useEffect } from 'react';
 import { NavLink, Outlet, useParams } from 'react-router-dom';
 import { useI18n } from '@/i18n';
 import { useTeacherOverview } from '@/services/hooks';
+import { useServices } from '@/services/ServicesProvider';
 import { Icon, cx } from '@/ui';
 import { STATE_META } from '../shared/states';
 import { LiveAlerts } from './LiveAlerts';
@@ -15,6 +17,10 @@ export function TeacherLayout() {
   const { t } = useI18n();
   const { classId, studentId } = useParams();
   const { classes } = useTeacherOverview();
+  const { liveLesson } = useServices();
+
+  // A lesson only runs while the teacher area is open.
+  useEffect(() => () => liveLesson?.stop(), [liveLesson]);
 
   const activeClassId = classId ?? classes.find((c) => c.rows.some((r) => r.profile.id === studentId))?.classInfo.id;
 
