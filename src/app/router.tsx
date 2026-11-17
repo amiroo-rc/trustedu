@@ -19,11 +19,18 @@ export const router = createBrowserRouter([
       },
       {
         path: 'teacher',
-        lazy: () => import('@/features/teacher/TeacherDashboard').then((m) => ({ Component: m.TeacherDashboard })),
-      },
-      {
-        path: 'teacher/students/:studentId',
-        lazy: () => import('@/features/teacher/StudentDetail').then((m) => ({ Component: m.StudentDetail })),
+        lazy: () => import('@/features/teacher/TeacherLayout').then((m) => ({ Component: m.TeacherLayout })),
+        children: [
+          { index: true, lazy: () => import('@/features/teacher/TeacherOverview').then((m) => ({ Component: m.TeacherOverview })) },
+          {
+            path: 'classes/:classId',
+            lazy: () => import('@/features/teacher/TeacherDashboard').then((m) => ({ Component: m.TeacherDashboard })),
+          },
+          {
+            path: 'students/:studentId',
+            lazy: () => import('@/features/teacher/StudentDetail').then((m) => ({ Component: m.StudentDetail })),
+          },
+        ],
       },
       {
         path: 'design-system',

@@ -3,7 +3,7 @@ import { SKILLS, TASKS_BY_ID } from '@/content';
 import type { LearnerStateKey } from '@/domain/types';
 import { useI18n } from '@/i18n';
 import { isAffectMessage } from '@/services/learner-model/estimate';
-import { useStudentInsights } from '@/services/hooks';
+import { useClassInsights, useStudentInsights } from '@/services/hooks';
 import { useServices } from '@/services/ServicesProvider';
 import { Avatar, Badge, ButtonLink, Icon, MathText, ProgressBar, cx } from '@/ui';
 import { ResponseScatter, StateHistoryChart } from '../shared/charts';
@@ -16,10 +16,11 @@ export function StudentDetail() {
   const { t, pick, pct, seconds, ago } = i18n;
   const { learnerModel } = useServices();
   const { loading, profile, snapshot, events } = useStudentInsights(studentId);
+  const { classInfo } = useClassInsights(profile?.classId ?? '');
 
   if (loading) {
     return (
-      <div className={cx('container', s.page)}>
+      <div className={s.page}>
         <div className="skeleton" style={{ height: 90, marginBottom: 16 }} />
         <div className="skeleton" style={{ height: 420 }} />
       </div>
@@ -28,7 +29,7 @@ export function StudentDetail() {
 
   if (!profile || !snapshot) {
     return (
-      <div className={cx('container', s.page)}>
+      <div className={s.page}>
         <p className="muted">{t('teacher.detail.notFound')}</p>
         <ButtonLink to="/teacher" icon="arrowLeft" style={{ marginTop: 12 }}>
           {t('teacher.detail.back')}
@@ -43,10 +44,14 @@ export function StudentDetail() {
   const recent = [...snapshot.timeline].reverse().slice(0, 8);
 
   return (
-    <div className={cx('container', s.page)}>
-      <Link to="/teacher" className={s.back}>
-        <Icon name="arrowLeft" size={16} /> {t('teacher.detail.back')}
-      </Link>
+    <div className={s.page}>
+      <nav className={s.crumbs} aria-label={t('teacher.nav.breadcrumb')}>
+        <Link to="/teacher">{t('teacher.nav.overview')}</Link>
+        <Icon name="chevronRight" size={14} />
+        <Link to={`/teacher/classes/${profile.classId}`}>{t('teacher.title', { name: classInfo?.name ?? '…' })}</Link>
+        <Icon name="chevronRight" size={14} />
+        <span aria-current="page">{profile.displayName}</span>
+      </nav>
 
       <header className={cx('card', s.detailHead)} style={{ ['--c' as string]: STATE_META[primary].color }}>
         <Avatar name={profile.displayName} hue={profile.avatarHue} size={64} live={profile.isLive} />

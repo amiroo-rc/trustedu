@@ -9,6 +9,10 @@ import { prng } from '@/lib/stats';
  */
 
 export const DEMO_CLASS: ClassInfo = { id: 'class-7b', name: '7b', subject: { en: 'Mathematics', de: 'Mathematik' } };
+const CLASS_7A: ClassInfo = { id: 'class-7a', name: '7a', subject: { en: 'Mathematics', de: 'Mathematik' } };
+const CLASS_8C: ClassInfo = { id: 'class-8c', name: '8c', subject: { en: 'Mathematics', de: 'Mathematik' } };
+/** All classes of the demo teacher; 7b holds the live student. */
+export const DEMO_CLASSES: ClassInfo[] = [CLASS_7A, DEMO_CLASS, CLASS_8C];
 export const LIVE_STUDENT_ID = 'student-live';
 
 type Persona = 'strong' | 'steady' | 'gap' | 'anxious' | 'careless';
@@ -37,7 +41,9 @@ const PERSONAS: Record<Persona, PersonaSpec> = {
   careless: { accuracy: [0.68, 0.6, 0.5], rtSec: [6, 14], wrongRtSec: [2.5, 5.5], firstInputSec: [1, 3], hintBeforeTry: 0, skip: 0, edits: [0, 1], affectMessage: 0, question: 0.02, quickFix: 0.75, preferSlip: 0.9 },
 };
 
-const ROSTER: Array<{ name: string; persona: Persona; weakSkill?: SkillId }> = [
+type RosterEntry = { name: string; persona: Persona; weakSkill?: SkillId };
+
+const ROSTER: RosterEntry[] = [
   { name: 'Lena', persona: 'strong' },
   { name: 'Jonas', persona: 'steady' },
   { name: 'Mia', persona: 'gap', weakSkill: 'fractions' },
@@ -54,6 +60,38 @@ const ROSTER: Array<{ name: string; persona: Persona; weakSkill?: SkillId }> = [
   { name: 'Clara', persona: 'steady' },
   { name: 'Luca', persona: 'gap', weakSkill: 'percent' },
   { name: 'Ben', persona: 'careless' },
+];
+
+const ROSTER_7A: RosterEntry[] = [
+  { name: 'Ida', persona: 'steady' },
+  { name: 'Karim', persona: 'gap', weakSkill: 'integers' },
+  { name: 'Lotta', persona: 'strong' },
+  { name: 'Mats', persona: 'careless' },
+  { name: 'Nele', persona: 'anxious' },
+  { name: 'Ole', persona: 'steady' },
+  { name: 'Pia', persona: 'strong' },
+  { name: 'Rafael', persona: 'gap', weakSkill: 'fractions' },
+  { name: 'Selin', persona: 'steady' },
+  { name: 'Tim', persona: 'careless' },
+  { name: 'Valentina', persona: 'strong' },
+  { name: 'Wanda', persona: 'steady' },
+];
+
+const ROSTER_8C: RosterEntry[] = [
+  { name: 'Aaron', persona: 'strong' },
+  { name: 'Bela', persona: 'anxious' },
+  { name: 'Charlotte', persona: 'steady' },
+  { name: 'David', persona: 'gap', weakSkill: 'equations' },
+  { name: 'Ella', persona: 'strong' },
+  { name: 'Felix', persona: 'careless' },
+  { name: 'Greta', persona: 'steady' },
+  { name: 'Henry', persona: 'anxious' },
+  { name: 'Ilyas', persona: 'gap', weakSkill: 'percent' },
+  { name: 'Jana', persona: 'steady' },
+  { name: 'Kian', persona: 'strong' },
+  { name: 'Lia', persona: 'careless' },
+  { name: 'Moritz', persona: 'steady' },
+  { name: 'Nora', persona: 'strong' },
 ];
 
 const AFFECT_LINES = [
@@ -200,20 +238,32 @@ function simulateStudent(
 }
 
 export interface SeedData {
-  classInfo: ClassInfo;
+  classes: ClassInfo[];
   students: StudentProfile[];
   events: InteractionEvent[];
 }
 
 export function createSeed(now: number = Date.now()): SeedData {
   const base = Math.floor(now / 3_600_000) * 3_600_000;
-  const students: StudentProfile[] = ROSTER.map((r, i) => ({
-    id: `student-${r.name.toLowerCase()}`,
-    displayName: r.name,
-    classId: DEMO_CLASS.id,
-    avatarHue: (i * 47 + 12) % 360,
-  }));
-  const events = ROSTER.flatMap((r, i) => simulateStudent(students[i], r.persona, r.weakSkill, 1000 + i * 7919, base));
-  students.unshift({ id: LIVE_STUDENT_ID, displayName: 'Alex', classId: DEMO_CLASS.id, avatarHue: 172, isLive: true });
-  return { classInfo: DEMO_CLASS, students, events };
+  // 7b keeps its original ids and seeds, so stored demo progress stays valid.
+  const groups: Array<{ classInfo: ClassInfo; roster: RosterEntry[]; seedBase: number; hueShift: number }> = [
+    { classInfo: DEMO_CLASS, roster: ROSTER, seedBase: 1000, hueShift: 0 },
+    { classInfo: CLASS_7A, roster: ROSTER_7A, seedBase: 50_000, hueShift: 23 },
+    { classInfo: CLASS_8C, roster: ROSTER_8C, seedBase: 90_000, hueShift: 31 },
+  ];
+  const students: StudentProfile[] = [{ id: LIVE_STUDENT_ID, displayName: 'Alex', classId: DEMO_CLASS.id, avatarHue: 172, isLive: true }];
+  const events: InteractionEvent[] = [];
+  for (const g of groups) {
+    g.roster.forEach((r, i) => {
+      const profile: StudentProfile = {
+        id: `student-${r.name.toLowerCase()}`,
+        displayName: r.name,
+        classId: g.classInfo.id,
+        avatarHue: (i * 47 + 12 + g.hueShift) % 360,
+      };
+      students.push(profile);
+      events.push(...simulateStudent(profile, r.persona, r.weakSkill, g.seedBase + i * 7919, base));
+    });
+  }
+  return { classes: DEMO_CLASSES, students, events };
 }

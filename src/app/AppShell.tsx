@@ -32,6 +32,10 @@ export function AppShell() {
           </Link>
 
           <nav className={s.nav} aria-label={t('nav.label')}>
+            <NavLink to="/" end className={({ isActive }) => cx(s.navLink, isActive && s.active)}>
+              <Icon name="home" size={17} />
+              <span>{t('nav.home')}</span>
+            </NavLink>
             <NavLink to="/student" className={({ isActive }) => cx(s.navLink, isActive && s.active)}>
               <Icon name="pencil" size={17} />
               <span>{t('nav.student')}</span>
@@ -39,10 +43,6 @@ export function AppShell() {
             <NavLink to="/teacher" className={({ isActive }) => cx(s.navLink, isActive && s.active)}>
               <Icon name="graduation" size={17} />
               <span>{t('nav.teacher')}</span>
-            </NavLink>
-            <NavLink to="/design-system" className={({ isActive }) => cx(s.navLink, isActive && s.active)}>
-              <Icon name="layers" size={17} />
-              <span>{t('nav.design')}</span>
             </NavLink>
           </nav>
 

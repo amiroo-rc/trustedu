@@ -34,13 +34,14 @@ export function StudentHome() {
         <p className="muted">{tasksDone ? t('student.home.subtitleBack', { count: tasksDone }) : t('student.home.subtitleNew')}</p>
       </header>
 
+      {/* ------------------------- Step 1: start here ------------------------- */}
       <div className={s.homeGrid}>
         {/* ------------------------- Next up ------------------------- */}
         <section className={cx(s.nextCard, 'animate-in')} style={{ ['--hue' as string]: focusSkill.hue }} aria-labelledby="next-title">
           <div className={s.nextGlow} aria-hidden />
           <div className={s.nextBody}>
             <Badge tone="brand" icon="target">
-              {t('student.home.recommended')}
+              {t('student.home.startHere')}
             </Badge>
             <h2 id="next-title" className="display">
               <span aria-hidden>{focusSkill.emoji}</span> {pick(focusSkill.name)}
@@ -62,37 +63,6 @@ export function StudentHome() {
           </Ring>
         </section>
 
-        {/* ------------------------- Profile ------------------------- */}
-        <aside className={cx('card card--pad', s.profile, 'animate-in')} aria-labelledby="profile-title">
-          <div className="row" style={{ gap: 10 }}>
-            <span className={s.profileIcon}>
-              <Icon name="sparkles" size={18} />
-            </span>
-            <h2 id="profile-title" style={{ fontSize: 17 }}>
-              {t('student.home.profileTitle')}
-            </h2>
-          </div>
-          <p className="small muted" style={{ marginTop: 8 }}>
-            {loading ? '…' : t(`student.home.profile.${snapshot && tasksDone >= 3 ? snapshot.primary : 'new'}`)}
-          </p>
-          <dl className={s.stats}>
-            <div>
-              <dt>{t('student.home.statTasks')}</dt>
-              <dd className="tabular">{tasksDone}</dd>
-            </div>
-            <div>
-              <dt>{t('student.home.statFirstTry')}</dt>
-              <dd className="tabular">{tasksDone ? pct(snapshot!.stats.firstTryAccuracy) : '–'}</dd>
-            </div>
-            <div>
-              <dt>{t('student.home.statHints')}</dt>
-              <dd className="tabular">{tasksDone ? i18n.num(Math.round(snapshot!.stats.hintsPerTask * 10) / 10) : '–'}</dd>
-            </div>
-          </dl>
-          <p className={cx('tiny subtle', s.transparency)}>
-            <Icon name="shield" size={14} /> {t('student.home.transparency')}
-          </p>
-        </aside>
       </div>
 
       {/* ------------------------- Topics ------------------------- */}
@@ -128,6 +98,38 @@ export function StudentHome() {
           ))}
         </div>
       </section>
+
+      {/* ------------------------- Progress (secondary) ------------------------- */}
+      <aside className={cx('card card--pad', s.profile)} aria-labelledby="profile-title">
+        <div className="row" style={{ gap: 10 }}>
+          <span className={s.profileIcon}>
+            <Icon name="sparkles" size={18} />
+          </span>
+          <h2 id="profile-title" style={{ fontSize: 17 }}>
+            {t('student.home.profileTitle')}
+          </h2>
+        </div>
+        <p className="small muted" style={{ marginTop: 8 }}>
+          {loading ? '…' : t(`student.home.profile.${snapshot && tasksDone >= 3 ? snapshot.primary : 'new'}`)}
+        </p>
+        <dl className={s.stats}>
+          <div>
+            <dt>{t('student.home.statTasks')}</dt>
+            <dd className="tabular">{tasksDone}</dd>
+          </div>
+          <div>
+            <dt>{t('student.home.statFirstTry')}</dt>
+            <dd className="tabular">{tasksDone ? pct(snapshot!.stats.firstTryAccuracy) : '–'}</dd>
+          </div>
+          <div>
+            <dt>{t('student.home.statHints')}</dt>
+            <dd className="tabular">{tasksDone ? i18n.num(Math.round(snapshot!.stats.hintsPerTask * 10) / 10) : '–'}</dd>
+          </div>
+        </dl>
+        <p className={cx('tiny subtle', s.transparency)}>
+          <Icon name="shield" size={14} /> {t('student.home.transparency')}
+        </p>
+      </aside>
 
       <footer className={s.homeFoot}>
         {confirmReset ? (

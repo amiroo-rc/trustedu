@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { SKILLS } from '@/content';
 import type { LearnerSnapshot, PrimaryState } from '@/domain/types';
 import { useI18n } from '@/i18n';
@@ -9,19 +9,11 @@ import { useServices } from '@/services/ServicesProvider';
 import { Avatar, Badge, Icon, Segmented, cx, type IconName } from '@/ui';
 import { Sparkline } from '../shared/charts';
 import { STATE_META, StateChip, evidenceText } from '../shared/states';
+import { STATE_ORDER, avgMastery, severity } from './stats';
 import s from './Teacher.module.css';
 
 type Filter = PrimaryState | 'all';
-const ORDER: PrimaryState[] = ['knowledge_gap', 'anxiety', 'carelessness', 'on_track'];
-
-export function severity(snap: LearnerSnapshot): number {
-  return snap.primary === 'on_track' ? 0 : snap.states[snap.primary].level;
-}
-
-export function avgMastery(snap: LearnerSnapshot): number | null {
-  const values = Object.values(snap.mastery).filter((v): v is number => typeof v === 'number');
-  return values.length ? mean(values) : null;
-}
+const ORDER = STATE_ORDER;
 
 function rollingAccuracy(snap: LearnerSnapshot, window = 4): number[] {
   return snap.timeline.map((_, i, arr) => {
@@ -34,7 +26,8 @@ export function TeacherDashboard() {
   const i18n = useI18n();
   const { t, pick, pct, ago } = i18n;
   const { session } = useServices();
-  const { loading, classInfo, rows, justUpdated } = useClassInsights(session.classId);
+  const { classId = session.classId } = useParams();
+  const { loading, classInfo, rows, justUpdated } = useClassInsights(classId);
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
   const [view, setView] = useState<'cards' | 'heatmap'>('cards');
@@ -71,7 +64,12 @@ export function TeacherDashboard() {
   ];
 
   return (
-    <div className={cx('container', s.page)}>
+    <div className={s.page}>
+      <nav className={s.crumbs} aria-label={t('teacher.nav.breadcrumb')}>
+        <Link to="/teacher">{t('teacher.nav.overview')}</Link>
+        <Icon name="chevronRight" size={14} />
+        <span aria-current="page">{t('teacher.title', { name: classInfo?.name ?? '…' })}</span>
+      </nav>
       <header className={s.head}>
         <div>
           <p className="eyebrow">{t('teacher.eyebrow')}</p>
@@ -79,36 +77,26 @@ export function TeacherDashboard() {
             {t('teacher.title', { name: classInfo?.name ?? '…' })}
             {classInfo && <span className={s.subject}> · {pick(classInfo.subject)}</span>}
           </h1>
+          <p className={cx('muted', s.intro)}>{t('teacher.intro')}</p>
         </div>
         <Badge tone="ok" className={s.liveBadge}>
           <span className="live-dot" /> {t('teacher.live')}
         </Badge>
       </header>
 
-      {/* ------------------------- KPIs ------------------------- */}
-      <section className={s.kpis} aria-label={t('teacher.kpi.label')}>
-        {kpis.map((k) => (
-          <div key={k.label} className={cx('card', s.kpi)}>
-            <span className={s.kpiIcon} style={{ color: k.tone, background: `color-mix(in srgb, ${k.tone} 13%, transparent)` }}>
-              <Icon name={k.icon} size={20} />
-            </span>
-            <div>
-              <div className={cx(s.kpiValue, 'tabular')}>{loading ? '…' : k.value}</div>
-              <div className="tiny muted">{k.label}</div>
-            </div>
-          </div>
-        ))}
-      </section>
 
       <div className={s.topGrid}>
         {/* ------------------------- Attention ------------------------- */}
         <section className={cx('card card--pad', s.attention)} aria-labelledby="attention-title">
-          <div className="row" style={{ justifyContent: 'space-between', marginBottom: 12 }}>
-            <h2 id="attention-title" className={s.h2}>
-              <Icon name="alert" size={18} /> {t('teacher.attention.title')}
-            </h2>
-            <span className="tiny subtle">{t('teacher.attention.sub')}</span>
-          </div>
+          <Badge tone="brand" icon="target">
+            {t('teacher.attention.startHere')}
+          </Badge>
+          <h2 id="attention-title" className={s.attentionTitle}>
+            {t('teacher.attention.title')}
+          </h2>
+          <p className="small muted" style={{ marginBottom: 12 }}>
+            {t('teacher.attention.hint')}
+          </p>
           {attention.length === 0 && !loading && <p className="muted small">{t('teacher.attention.none')}</p>}
           <ul className={s.attentionList}>
             {attention.map((r) => {
@@ -141,6 +129,7 @@ export function TeacherDashboard() {
           <h2 id="dist-title" className={s.h2}>
             <Icon name="chart" size={18} /> {t('teacher.distribution.title')}
           </h2>
+          <p className="small muted">{t('teacher.distribution.hint')}</p>
           <div className={s.stackBar} role="img" aria-label={ORDER.map((k) => `${t(`states.${k}.label`)}: ${counts[k]}`).join(', ')}>
             {ORDER.map((k) =>
               counts[k] ? <span key={k} style={{ flex: counts[k], background: STATE_META[k].color }} title={`${t(`states.${k}.label`)}: ${counts[k]}`} /> : null,
@@ -163,8 +152,24 @@ export function TeacherDashboard() {
         </section>
       </div>
 
+      {/* ------------------------- KPIs ------------------------- */}
+      <h2 className={s.sectionTitle}>{t('teacher.kpi.label')}</h2>
+      <section className={s.kpis} aria-label={t('teacher.kpi.label')}>
+        {kpis.map((k) => (
+          <div key={k.label} className={cx('card', s.kpi)}>
+            <span className={s.kpiIcon} style={{ color: k.tone, background: `color-mix(in srgb, ${k.tone} 13%, transparent)` }}>
+              <Icon name={k.icon} size={20} />
+            </span>
+            <div>
+              <div className={cx(s.kpiValue, 'tabular')}>{loading ? '…' : k.value}</div>
+              <div className="tiny muted">{k.label}</div>
+            </div>
+          </div>
+        ))}
+      </section>
+
       {/* ------------------------- Students ------------------------- */}
-      <section style={{ marginTop: 28 }} aria-labelledby="students-title">
+      <section style={{ marginTop: 40 }} aria-labelledby="students-title">
         <div className={s.toolbar}>
           <h2 id="students-title" style={{ fontSize: 22 }}>
             {t('teacher.students.title')}

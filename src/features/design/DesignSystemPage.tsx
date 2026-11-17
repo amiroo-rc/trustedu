@@ -226,11 +226,11 @@ export function DesignSystemPage() {
           </ul>
         </Section>
 
-        <Section id="type" eyebrow="04" title="Typography" intro="Fraunces gives headings a warm, editorial voice; Inter keeps UI and numbers crisp. Numbers use tabular figures.">
+        <Section id="type" eyebrow="04" title="Typography" intro="One typeface, Inter, for headings and UI keeps everything plain and readable. Numbers use tabular figures.">
           <div className={cx('card', s.typeScale)}>
             {[
-              { name: 'Display XL', meta: 'Fraunces 600 · 56/1.05 · −2%', style: { fontFamily: 'var(--font-display)', fontSize: 56, lineHeight: 1.05, letterSpacing: '-0.02em', fontWeight: 600 }, text: 'Maths that listens' },
-              { name: 'Display L', meta: 'Fraunces 600 · 36/1.15', style: { fontFamily: 'var(--font-display)', fontSize: 36, lineHeight: 1.15, letterSpacing: '-0.02em', fontWeight: 600 }, text: 'Your class this week' },
+              { name: 'Display XL', meta: 'Inter 700 · 56/1.05 · −2%', style: { fontFamily: 'var(--font-display)', fontSize: 56, lineHeight: 1.05, letterSpacing: '-0.02em', fontWeight: 700 }, text: 'Maths that listens' },
+              { name: 'Display L', meta: 'Inter 700 · 36/1.15', style: { fontFamily: 'var(--font-display)', fontSize: 36, lineHeight: 1.15, letterSpacing: '-0.02em', fontWeight: 700 }, text: 'Your class this week' },
               { name: 'Heading', meta: 'Inter 700 · 22/1.25', style: { fontSize: 22, fontWeight: 700, lineHeight: 1.25 }, text: 'Fractions · Adding unlike denominators' },
               { name: 'Title', meta: 'Inter 600 · 17/1.35', style: { fontSize: 17, fontWeight: 600 }, text: 'Lena might be anxious, not stuck' },
               { name: 'Body', meta: 'Inter 400 · 16/1.55', style: { fontSize: 16 }, text: 'Take your time. You can ask the tutor for a hint whenever you like.' },

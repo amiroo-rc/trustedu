@@ -9,6 +9,8 @@ export type ChangeListener = (studentId: string) => void;
  */
 export interface InteractionRepository {
   readonly kind: 'local' | 'supabase';
+  /** Classes the signed-in teacher belongs to. */
+  listClasses(): Promise<ClassInfo[]>;
   getClass(classId: string): Promise<ClassInfo | null>;
   listStudents(classId: string): Promise<StudentProfile[]>;
   getStudent(studentId: string): Promise<StudentProfile | null>;

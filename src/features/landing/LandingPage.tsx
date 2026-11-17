@@ -1,5 +1,6 @@
 import { useI18n } from '@/i18n';
-import { Badge, ButtonLink, Icon, MathText, ProgressBar, cx, type IconName } from '@/ui';
+import { Link } from 'react-router-dom';
+import { ButtonLink, Icon, cx, type IconName } from '@/ui';
 import { STATE_KEYS, STATE_META } from '../shared/states';
 import s from './Landing.module.css';
 
@@ -21,76 +22,43 @@ export function LandingPage() {
     { icon: 'heart', key: 'a11y' },
   ];
 
+  const roles: Array<{ key: 'student' | 'teacher'; to: string; icon: IconName; primary: boolean }> = [
+    { key: 'student', to: '/student', icon: 'pencil', primary: true },
+    { key: 'teacher', to: '/teacher', icon: 'graduation', primary: false },
+  ];
+
   return (
     <div className={s.page}>
-      {/* ------------------------------ Hero ------------------------------ */}
+      {/* ------------------------------ Hero: one question, two clear doors ------------------------------ */}
       <section className={cx('container', s.hero)}>
         <div className={cx(s.heroCopy, 'animate-in')}>
-          <Badge tone="brand" icon="sparkles">
-            {t('landing.badge')}
-          </Badge>
           <h1 className={cx('display', s.title)}>
             {t('landing.titleA')} <span className={s.titleAccent}>{t('landing.titleB')}</span>
           </h1>
-          <p className={s.lead}>{t('landing.lead')}</p>
-          <div className={s.ctas}>
-            <ButtonLink to="/student" variant="primary" size="lg" iconRight="arrowRight">
-              {t('landing.ctaStudent')}
-            </ButtonLink>
-            <ButtonLink to="/teacher" size="lg" icon="graduation">
-              {t('landing.ctaTeacher')}
-            </ButtonLink>
-          </div>
-          <p className={cx('small subtle', s.tip)}>
-            <Icon name="info" size={16} /> {t('landing.tip')}
-          </p>
+          <p className={s.lead}>{t('landing.short')}</p>
         </div>
 
-        <div className={s.heroArt} aria-hidden>
-          <div className={cx(s.mock, s.mockTask)}>
-            <div className="row" style={{ justifyContent: 'space-between' }}>
-              <span className="eyebrow">{t('landing.mock.task')}</span>
-              <Badge tone="sun">{t('student.practice.level', { level: 2 })}</Badge>
-            </div>
-            <div className={s.mockPrompt}>
-              <MathText text={String.raw`$\dfrac{2}{3} + \dfrac{1}{4} = \;?$`} />
-            </div>
-            <div className={s.mockInput}>
-              <span>11/12</span>
-              <span className={s.mockCheck}>
-                <Icon name="check" size={18} />
+        <h2 className={s.chooseTitle}>{t('landing.chooseTitle')}</h2>
+        <div className={s.roles}>
+          {roles.map((role) => (
+            <Link key={role.key} to={role.to} className={cx('card', s.role, role.primary && s.rolePrimary)}>
+              <span className={s.roleIcon}>
+                <Icon name={role.icon} size={26} />
               </span>
-            </div>
-            <div className={s.mockMeta}>
-              <span>
-                <Icon name="clock" size={14} /> 24 s
+              <span className={s.roleText}>
+                <strong className={s.roleTitle}>{t(`landing.roles.${role.key}.title`)}</strong>
+                <span className="muted">{t(`landing.roles.${role.key}.body`)}</span>
               </span>
-              <span>
-                <Icon name="lightbulb" size={14} /> 0 {t('landing.mock.hints')}
+              <span className={cx('btn', role.primary ? 'btn--primary' : 'btn--soft', s.roleCta)}>
+                {t(role.key === 'student' ? 'landing.ctaStudent' : 'landing.ctaTeacher')}
+                <Icon name="arrowRight" size={18} />
               </span>
-            </div>
-          </div>
-
-          <div className={cx(s.mock, s.mockModel)}>
-            <div className="row" style={{ gap: 8, marginBottom: 12 }}>
-              <Icon name="cpu" size={16} />
-              <strong className="small">{t('landing.mock.model')}</strong>
-            </div>
-            {STATE_KEYS.map((k, i) => (
-              <div key={k} className={s.mockBar}>
-                <span className="tiny muted">{t(`states.${k}.label`)}</span>
-                <ProgressBar value={[0.18, 0.72, 0.12][i]} color={STATE_META[k].color} height={7} />
-              </div>
-            ))}
-          </div>
-
-          <div className={cx(s.mock, s.mockTutor)}>
-            <span className={s.tutorAvatar}>
-              <Icon name="sparkles" size={14} />
-            </span>
-            <p className="small">{t('landing.mock.tutor')}</p>
-          </div>
+            </Link>
+          ))}
         </div>
+        <p className={cx('small muted', s.tip)}>
+          <Icon name="info" size={16} /> {t('landing.tip')}
+        </p>
       </section>
 
       {/* ------------------------------ How it works ------------------------------ */}

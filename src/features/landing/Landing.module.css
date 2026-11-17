@@ -9,10 +9,7 @@
   position: absolute;
   inset: -200px -10% auto;
   height: 760px;
-  background:
-    radial-gradient(42% 50% at 78% 30%, color-mix(in srgb, var(--brand) 16%, transparent), transparent 70%),
-    radial-gradient(30% 40% at 18% 10%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%),
-    radial-gradient(30% 30% at 60% 80%, color-mix(in srgb, var(--sun) 12%, transparent), transparent 70%);
+  background: none;
   pointer-events: none;
   z-index: 0;
 }
@@ -20,177 +17,109 @@
 .hero {
   position: relative;
   z-index: 1;
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
   padding-top: 48px;
-  padding-bottom: 40px;
-  align-items: center;
+  padding-bottom: 48px;
 }
 
 @media (min-width: 960px) {
   .hero {
-    grid-template-columns: 1.05fr 0.95fr;
-    padding-top: 80px;
-    padding-bottom: 72px;
+    padding-top: 72px;
+    padding-bottom: 64px;
   }
 }
 
 .heroCopy {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 20px;
+  gap: 16px;
+  max-width: 820px;
 }
 
 .title {
-  font-size: clamp(38px, 6.2vw, 66px);
-  line-height: 1.02;
+  font-size: clamp(34px, 5.4vw, 56px);
+  line-height: 1.08;
 }
 
 .titleAccent {
   color: var(--brand);
-  font-style: italic;
+  font-style: normal;
 }
 
 .lead {
   font-size: clamp(17px, 2vw, 19px);
   color: var(--ink-2);
-  max-width: 34em;
+  max-width: 38em;
 }
 
-.ctas {
+.chooseTitle {
+  margin-top: 20px;
+  font-size: 20px;
+}
+
+.roles {
+  display: grid;
+  gap: 16px;
+}
+
+@media (min-width: 760px) {
+  .roles {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.role {
   display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 4px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 24px;
+  border-width: 2px;
+  transition:
+    border-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+
+.role:hover {
+  border-color: var(--brand);
+  box-shadow: var(--shadow);
+}
+
+.rolePrimary {
+  border-color: color-mix(in srgb, var(--brand) 45%, var(--border));
+}
+
+.roleIcon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius);
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+}
+
+.roleText {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.roleTitle {
+  font-size: 22px;
+  line-height: 1.25;
+}
+
+.roleCta {
+  margin-top: auto;
 }
 
 .tip {
   display: flex;
   align-items: center;
   gap: 6px;
-}
-
-/* ---------- hero art: real components, not screenshots ---------- */
-.heroArt {
-  position: relative;
-  min-height: 480px;
-  max-width: 520px;
-  width: 100%;
-  justify-self: center;
-}
-
-.mock {
-  position: absolute;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
-  padding: 18px;
-}
-
-.mockTask {
-  inset: 8px 56px auto 0;
-  animation: float 7s ease-in-out infinite;
-}
-
-.mockPrompt {
-  font-size: 26px;
-  padding: 20px 0 16px;
-  text-align: center;
-}
-
-.mockInput {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 50px;
-  padding: 0 6px 0 16px;
-  border-radius: var(--radius);
-  border: 2px solid var(--success);
-  background: var(--success-soft);
-  font-weight: 700;
-  font-size: 18px;
-}
-
-.mockCheck {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  background: var(--success);
-  color: #fff;
-  animation: pop 600ms var(--ease-spring) 600ms both;
-}
-
-.mockMeta {
-  display: flex;
-  gap: 16px;
-  margin-top: 12px;
-  font-size: 13px;
-  color: var(--ink-3);
-}
-
-.mockMeta span {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.mockModel {
-  right: 0;
-  top: 196px;
-  width: 240px;
-  z-index: 2;
-  animation: float 8s ease-in-out 1s infinite;
-}
-
-.mockBar {
-  display: grid;
-  gap: 4px;
-  margin-top: 10px;
-}
-
-.mockTutor {
-  left: 0;
-  bottom: 0;
-  max-width: 260px;
-  z-index: 3;
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  border-radius: 20px 20px 20px 6px;
-  animation: float 9s ease-in-out 2s infinite;
-}
-
-.tutorAvatar {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: #fff;
-}
-
-@media (max-width: 520px) {
-  .heroArt {
-    min-height: 500px;
-  }
-  .mockTask {
-    inset: 0 0 auto 0;
-  }
-  .mockModel {
-    top: 240px;
-    width: 220px;
-  }
-  .mockTutor {
-    left: 0;
-    max-width: 230px;
-  }
 }
 
 /* ---------- sections ---------- */
@@ -264,7 +193,7 @@
   gap: 10px;
   padding: 24px;
   border-radius: var(--radius-lg);
-  background: linear-gradient(160deg, var(--soft), var(--surface) 70%);
+  background: var(--surface);
   border: 1px solid color-mix(in srgb, var(--c) 22%, var(--border));
 }
 
@@ -297,9 +226,7 @@
   display: grid;
   gap: 28px;
   padding: 28px;
-  background:
-    radial-gradient(60% 80% at 100% 0%, color-mix(in srgb, var(--brand) 10%, transparent), transparent 70%),
-    var(--surface);
+  background: var(--surface);
 }
 
 @media (min-width: 960px) {

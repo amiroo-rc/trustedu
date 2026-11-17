@@ -110,7 +110,7 @@
   height: 3px;
   width: 0;
   opacity: 0;
-  background: linear-gradient(90deg, var(--brand), var(--accent));
+  background: var(--brand);
   transition:
     width 300ms var(--ease),
     opacity 300ms var(--ease) 200ms;

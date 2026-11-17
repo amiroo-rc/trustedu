@@ -78,6 +78,14 @@ export class SupabaseRepository implements InteractionRepository {
     return (await res.json()) as T;
   }
 
+  async listClasses(): Promise<ClassInfo[]> {
+    // Row-level security limits this to classes the signed-in user is a member of.
+    const rows = await this.request<Array<{ id: string; name: string; subject_en: string; subject_de: string }>>(
+      'classes?select=id,name,subject_en,subject_de&order=name',
+    );
+    return rows.map((r) => ({ id: r.id, name: r.name, subject: { en: r.subject_en, de: r.subject_de } }));
+  }
+
   async getClass(classId: string): Promise<ClassInfo | null> {
     const rows = await this.request<Array<{ id: string; name: string; subject_en: string; subject_de: string }>>(
       `classes?id=eq.${encodeURIComponent(classId)}&select=id,name,subject_en,subject_de`,

@@ -72,8 +72,12 @@ export class LocalRepository implements InteractionRepository {
     for (const l of this.listeners) l(studentId);
   }
 
+  async listClasses(): Promise<ClassInfo[]> {
+    return [...this.seed.classes];
+  }
+
   async getClass(classId: string): Promise<ClassInfo | null> {
-    return this.seed.classInfo.id === classId ? this.seed.classInfo : null;
+    return this.seed.classes.find((c) => c.id === classId) ?? null;
   }
 
   async listStudents(classId: string): Promise<StudentProfile[]> {

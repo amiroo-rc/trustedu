@@ -99,3 +99,60 @@ export function useClassInsights(classId: string): ClassInsights {
 
   return state;
 }
+
+export interface TeacherClass {
+  classInfo: ClassInfo;
+  rows: ClassRow[];
+}
+
+export interface TeacherOverview {
+  loading: boolean;
+  classes: TeacherClass[];
+}
+
+/** Every class of the signed-in teacher with all student estimates, kept live. */
+export function useTeacherOverview(): TeacherOverview {
+  const { repo, learnerModel } = useServices();
+  const [state, setState] = useState<TeacherOverview>({ loading: true, classes: [] });
+
+  useEffect(() => {
+    let cancelled = false;
+    let version = 0;
+
+    const compute = async (profile: StudentProfile): Promise<ClassRow> => ({
+      profile,
+      snapshot: await learnerModel.estimate(profile.id, await repo.listEvents(profile.id)),
+    });
+
+    const loadAll = async () => {
+      const mine = ++version;
+      const infos = await repo.listClasses();
+      const classes = await Promise.all(
+        infos.map(async (classInfo) => ({ classInfo, rows: await Promise.all((await repo.listStudents(classInfo.id)).map(compute)) })),
+      );
+      if (!cancelled && mine === version) setState({ loading: false, classes });
+    };
+
+    const refreshOne = async (studentId: string) => {
+      const profile = await repo.getStudent(studentId);
+      if (!profile) return;
+      const row = await compute(profile);
+      if (cancelled) return;
+      setState((s) => ({
+        ...s,
+        classes: s.classes.map((c) =>
+          c.classInfo.id === profile.classId ? { ...c, rows: c.rows.map((r) => (r.profile.id === studentId ? row : r)) } : c,
+        ),
+      }));
+    };
+
+    void loadAll();
+    const unsubscribe = repo.subscribe((id) => (id === '*' ? void loadAll() : void refreshOne(id)));
+    return () => {
+      cancelled = true;
+      unsubscribe();
+    };
+  }, [repo, learnerModel]);
+
+  return state;
+}

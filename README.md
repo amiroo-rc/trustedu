@@ -15,7 +15,7 @@ npm test           # learner-model + answer-checking tests
 npm run build      # type-check + production build
 ```
 
-**Demo tip:** open `/student` in one tab and `/teacher` in another. As you practise, your own row (“Alex · live”) in the teacher view updates in real time, recomputed by the learner model from your raw interaction events.
+**Demo tip:** open `/student` in one tab and `/teacher/classes/class-7b` in another. As you practise, your own row (“Alex · live”) in the teacher view updates in real time, recomputed by the learner model from your raw interaction events.
 
 ## What's inside
 
@@ -90,8 +90,8 @@ supabase/         SQL schema with row-level security and retention
 
 Tokens live in `src/styles/tokens.css` and map 1:1 to Figma variables:
 
-- **Color:** warm paper surfaces (calmer than clinical white), teal brand, coral accent; one color per learner state used consistently across student and teacher views (gap = blue, anxiety = violet, carelessness = amber, on track = green).
-- **Type:** Fraunces (display) + Inter (UI); tabular numbers for data.
+- **Color:** neutral grey surfaces with white cards, a single teal brand colour; one color per learner state used consistently across student and teacher views (gap = blue, anxiety = violet, carelessness = amber, on track = green).
+- **Type:** Inter for everything (headings and UI); tabular numbers for data.
 - **Shape and motion:** 10–28 px radii, soft elevation, 120–420 ms ease-out; all motion respects `prefers-reduced-motion`.
 - **Components:** Button (primary/accent/soft/ghost × sm/md/lg), Badge (8 tones), Card, Ring, ProgressBar, Avatar, Segmented, Dialog, Icon set.
 

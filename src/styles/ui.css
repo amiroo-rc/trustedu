@@ -53,9 +53,7 @@
   --btn-bg: var(--brand);
   --btn-ink: var(--on-brand);
   --btn-border: transparent;
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.18) inset,
-    0 6px 16px -6px color-mix(in srgb, var(--brand) 70%, transparent);
+  box-shadow: none;
 }
 
 .btn--primary:hover:not(:disabled) {
@@ -67,7 +65,7 @@
   --btn-bg: var(--accent);
   --btn-ink: #fff;
   --btn-border: transparent;
-  box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--accent) 70%, transparent);
+  box-shadow: none;
 }
 
 .btn--soft {
@@ -144,7 +142,6 @@
 }
 
 .card--interactive:hover {
-  transform: translateY(-2px);
   box-shadow: var(--shadow);
   border-color: var(--border-strong);
 }
@@ -161,7 +158,7 @@
   border-radius: var(--radius-pill);
   background: var(--badge-bg);
   color: var(--badge-ink);
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -287,9 +284,9 @@
   min-height: 30px;
   padding: 0 12px;
   border-radius: var(--radius-pill);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
-  color: var(--ink-3);
+  color: var(--ink-2);
   transition:
     background var(--dur) var(--ease),
     color var(--dur) var(--ease);
@@ -340,7 +337,6 @@
 
 .dialog::backdrop {
   background: var(--overlay);
-  backdrop-filter: blur(3px);
   animation: fade-in var(--dur) var(--ease);
 }
 
