@@ -24,13 +24,13 @@ export const COLOR_GROUPS: ColorGroup[] = [
     title: 'Surfaces',
     note: 'Plain neutral greys with white cards: quiet, high-contrast and easy on the eyes in long sessions.',
     tokens: [
-      { token: 'bg', light: '#f6f7f9', dark: '#111418', use: 'App background' },
-      { token: 'bg-tint', light: '#eef0f3', dark: '#161a1f', use: 'Hero and band backgrounds' },
-      { token: 'surface', light: '#ffffff', dark: '#1a1e24', use: 'Cards, dialogs, inputs' },
-      { token: 'surface-2', light: '#fafbfc', dark: '#1e232a', use: 'Nested panels' },
-      { token: 'surface-sunken', light: '#f1f3f5', dark: '#15191e', use: 'Tracks, wells, code' },
-      { token: 'border', light: '#e2e5ea', dark: '#2c323b', use: 'Default dividers' },
-      { token: 'border-strong', light: '#c9ced6', dark: '#3b434e', use: 'Inputs, hover borders' },
+      { token: 'bg', light: '#ffffff', dark: '#0f1113', use: 'App background' },
+      { token: 'bg-tint', light: '#f6f6f7', dark: '#15181b', use: 'Hero and band backgrounds' },
+      { token: 'surface', light: '#ffffff', dark: '#0f1113', use: 'Cards, dialogs, inputs' },
+      { token: 'surface-2', light: '#fafafa', dark: '#15181b', use: 'Nested panels' },
+      { token: 'surface-sunken', light: '#f4f4f5', dark: '#1a1d21', use: 'Tracks, wells, code' },
+      { token: 'border', light: '#e8e8ec', dark: '#25292e', use: 'Default dividers' },
+      { token: 'border-strong', light: '#d1d1d6', dark: '#383d44', use: 'Inputs, hover borders' },
     ],
   },
   {
@@ -97,11 +97,11 @@ export const CONTRAST_PAIRS: Array<{ fg: string; bg: string; label: string }> = 
 export const SPACE = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16].map((n) => ({ token: `space-${n}`, px: n === 16 ? 64 : n * 4 }));
 
 export const RADII = [
-  { token: 'radius-xs', px: '8px', use: 'Chips, small controls' },
-  { token: 'radius-sm', px: '10px', use: 'Buttons, inputs' },
-  { token: 'radius', px: '14px', use: 'Cards' },
-  { token: 'radius-lg', px: '20px', use: 'Panels, dialogs' },
-  { token: 'radius-xl', px: '28px', use: 'Hero surfaces' },
+  { token: 'radius-xs', px: '6px', use: 'Chips, small controls' },
+  { token: 'radius-sm', px: '8px', use: 'Buttons, inputs' },
+  { token: 'radius', px: '10px', use: 'Cards' },
+  { token: 'radius-lg', px: '12px', use: 'Panels, dialogs' },
+  { token: 'radius-xl', px: '16px', use: 'Hero surfaces' },
   { token: 'radius-pill', px: '999px', use: 'Badges, segmented' },
 ];
 

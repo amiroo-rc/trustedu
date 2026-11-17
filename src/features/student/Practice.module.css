@@ -470,8 +470,7 @@
 }
 
 .supportHighlight {
-  border-color: color-mix(in srgb, var(--brand) 45%, var(--border));
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 12%, transparent);
+  border-color: var(--brand);
 }
 
 .supportIcon {
@@ -640,8 +639,8 @@
   margin-top: 14px;
   padding: 14px 16px;
   border-radius: var(--radius);
-  border: 1px solid color-mix(in srgb, var(--brand) 30%, var(--border));
-  background: color-mix(in srgb, var(--brand) 7%, transparent);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
 }
 
 .nudgeAvatar {

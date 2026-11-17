@@ -10,14 +10,14 @@
   --font-display: var(--font-sans);
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
-  /* Surfaces: plain neutral greys, white cards. Simple and high-contrast. */
-  --bg: #f6f7f9;
-  --bg-tint: #eef0f3;
+  /* Surfaces: one white page. Cards are separated by a hairline, not by shade or shadow. */
+  --bg: #ffffff;
+  --bg-tint: #f6f6f7;
   --surface: #ffffff;
-  --surface-2: #fafbfc;
-  --surface-sunken: #f1f3f5;
-  --border: #e2e5ea;
-  --border-strong: #c9ced6;
+  --surface-2: #fafafa;
+  --surface-sunken: #f4f4f5;
+  --border: #e8e8ec;
+  --border-strong: #d1d1d6;
   --overlay: rgba(17, 24, 39, 0.45);
 
   /* Text: dark enough to read comfortably everywhere */
@@ -53,18 +53,18 @@
   --state-ok-soft: #e6f4ea;
 
   /* Shape */
-  --radius-xs: 8px;
-  --radius-sm: 10px;
-  --radius: 14px;
-  --radius-lg: 20px;
-  --radius-xl: 28px;
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
   --radius-pill: 999px;
 
-  /* Elevation */
-  --shadow-xs: 0 1px 2px rgba(17, 24, 39, 0.04);
-  --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.05);
-  --shadow: 0 2px 8px rgba(17, 24, 39, 0.06);
-  --shadow-lg: 0 12px 32px rgba(17, 24, 39, 0.14);
+  /* Elevation: flat. Only things that float above the page (dialogs, drawers) cast a shadow. */
+  --shadow-xs: 0 0 0 0 transparent;
+  --shadow-sm: 0 0 0 0 transparent;
+  --shadow: 0 0 0 0 transparent;
+  --shadow-lg: 0 8px 28px rgba(17, 24, 39, 0.1);
   --ring: 0 0 0 3px color-mix(in srgb, var(--brand) 38%, transparent);
 
   /* Spacing scale (4px base) */
@@ -93,13 +93,13 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --bg: #111418;
-    --bg-tint: #161a1f;
-    --surface: #1a1e24;
-    --surface-2: #1e232a;
-    --surface-sunken: #15191e;
-    --border: #2c323b;
-    --border-strong: #3b434e;
+    --bg: #0f1113;
+    --bg-tint: #15181b;
+    --surface: #0f1113;
+    --surface-2: #15181b;
+    --surface-sunken: #1a1d21;
+    --border: #25292e;
+    --border-strong: #383d44;
     --overlay: rgba(0, 0, 0, 0.6);
     --ink: #f3f4f6;
     --ink-2: #d1d5db;
@@ -125,22 +125,22 @@
     --state-careless-soft: #33280f;
     --state-ok: #4ade80;
     --state-ok-soft: #12301f;
-    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
-    --shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    --shadow-xs: 0 0 0 0 transparent;
+    --shadow-sm: 0 0 0 0 transparent;
+    --shadow: 0 0 0 0 transparent;
     --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.6);
   }
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #111418;
-  --bg-tint: #161a1f;
-  --surface: #1a1e24;
-  --surface-2: #1e232a;
-  --surface-sunken: #15191e;
-  --border: #2c323b;
-  --border-strong: #3b434e;
+  --bg: #0f1113;
+  --bg-tint: #15181b;
+  --surface: #0f1113;
+  --surface-2: #15181b;
+  --surface-sunken: #1a1d21;
+  --border: #25292e;
+  --border-strong: #383d44;
   --overlay: rgba(0, 0, 0, 0.6);
   --ink: #f3f4f6;
   --ink-2: #d1d5db;
@@ -166,8 +166,8 @@
   --state-careless-soft: #33280f;
   --state-ok: #4ade80;
   --state-ok-soft: #12301f;
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --shadow-xs: 0 0 0 0 transparent;
+  --shadow-sm: 0 0 0 0 transparent;
+  --shadow: 0 0 0 0 transparent;
   --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.6);
 }

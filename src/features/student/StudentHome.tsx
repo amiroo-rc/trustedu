@@ -41,7 +41,7 @@ export function StudentHome() {
       <header className={cx(s.homeHead, 'animate-in')}>
         <p className="eyebrow">{t('student.home.eyebrow')}</p>
         <h1 className="display" style={{ fontSize: 'clamp(30px, 5vw, 44px)' }}>
-          {greeting}, {profile?.displayName ?? 'Alex'} <span className={s.wave}>👋</span>
+          {greeting}, {profile?.displayName ?? 'Alex'}
         </h1>
         <p className="muted">{tasksDone ? t('student.home.subtitleBack', { count: tasksDone }) : t('student.home.subtitleNew')}</p>
       </header>

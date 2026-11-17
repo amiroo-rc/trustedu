@@ -84,7 +84,7 @@
 
 .attention {
   min-width: 0;
-  border: 2px solid color-mix(in srgb, var(--brand) 45%, var(--border));
+  border: 1px solid var(--border);
 }
 
 .attentionTitle {
