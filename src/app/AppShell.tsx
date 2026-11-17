@@ -40,6 +40,10 @@ export function AppShell() {
               <Icon name="graduation" size={17} />
               <span>{t('nav.teacher')}</span>
             </NavLink>
+            <NavLink to="/design-system" className={({ isActive }) => cx(s.navLink, isActive && s.active)}>
+              <Icon name="layers" size={17} />
+              <span>{t('nav.design')}</span>
+            </NavLink>
           </nav>
 
           <div className={s.tools}>

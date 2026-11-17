@@ -25,6 +25,10 @@ export const router = createBrowserRouter([
         path: 'teacher/students/:studentId',
         lazy: () => import('@/features/teacher/StudentDetail').then((m) => ({ Component: m.StudentDetail })),
       },
+      {
+        path: 'design-system',
+        lazy: () => import('@/features/design/DesignSystemPage').then((m) => ({ Component: m.DesignSystemPage })),
+      },
       { path: '*', element: <NotFound /> },
     ],
   },

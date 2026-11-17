@@ -10,7 +10,7 @@ export const de: Dict = {
     cancel: 'Abbrechen',
     close: 'Schließen',
   },
-  nav: { label: 'Hauptnavigation', student: 'Schüler:in', teacher: 'Lehrkraft' },
+  nav: { label: 'Hauptnavigation', student: 'Schüler:in', teacher: 'Lehrkraft', design: 'Designsystem' },
   errors: {
     notFoundTitle: 'Seite nicht gefunden',
     notFoundBody: 'Diese Seite gibt es nicht (mehr). Wir bringen dich zurück.',

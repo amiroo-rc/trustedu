@@ -9,7 +9,7 @@ export const en = {
     cancel: 'Cancel',
     close: 'Close',
   },
-  nav: { label: 'Main', student: 'Student', teacher: 'Teacher' },
+  nav: { label: 'Main', student: 'Student', teacher: 'Teacher', design: 'Design system' },
   errors: {
     notFoundTitle: 'Page not found',
     notFoundBody: 'This page does not exist (anymore). Let’s get you back on track.',

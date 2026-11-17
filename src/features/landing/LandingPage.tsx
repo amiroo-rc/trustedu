@@ -158,6 +158,9 @@ export function LandingPage() {
 
       <footer className={cx('container', s.footer)}>
         <span className="small subtle">{t('landing.footer')}</span>
+        <ButtonLink to="/design-system" variant="ghost" size="sm" icon="layers">
+          {t('nav.design')}
+        </ButtonLink>
       </footer>
     </div>
   );
