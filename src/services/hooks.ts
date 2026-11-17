@@ -40,6 +40,8 @@ export function useStudentInsights(studentId: string | undefined): StudentInsigh
 export interface ClassRow {
   profile: StudentProfile;
   snapshot: LearnerSnapshot;
+  /** Raw events, for things the snapshot cannot say (e.g. what is happening right now). */
+  events: InteractionEvent[];
 }
 
 export interface ClassInsights {
@@ -58,10 +60,10 @@ export function useClassInsights(classId: string): ClassInsights {
   useEffect(() => {
     let cancelled = false;
 
-    const compute = async (profile: StudentProfile): Promise<ClassRow> => ({
-      profile,
-      snapshot: await learnerModel.estimate(profile.id, await repo.listEvents(profile.id)),
-    });
+    const compute = async (profile: StudentProfile): Promise<ClassRow> => {
+      const events = await repo.listEvents(profile.id);
+      return { profile, events, snapshot: await learnerModel.estimate(profile.id, events) };
+    };
 
     const loadAll = async () => {
       const [classInfo, students] = await Promise.all([repo.getClass(classId), repo.listStudents(classId)]);
@@ -119,10 +121,10 @@ export function useTeacherOverview(): TeacherOverview {
     let cancelled = false;
     let version = 0;
 
-    const compute = async (profile: StudentProfile): Promise<ClassRow> => ({
-      profile,
-      snapshot: await learnerModel.estimate(profile.id, await repo.listEvents(profile.id)),
-    });
+    const compute = async (profile: StudentProfile): Promise<ClassRow> => {
+      const events = await repo.listEvents(profile.id);
+      return { profile, events, snapshot: await learnerModel.estimate(profile.id, events) };
+    };
 
     const loadAll = async () => {
       const mine = ++version;

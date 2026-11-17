@@ -57,6 +57,92 @@ const EXAMPLES: Record<SkillId, LocalizedText> = {
   ),
 };
 
+/* ------------------------------------------------------------------ */
+/* Proactive nudges: the tutor speaks first when a student is stuck.   */
+/* ------------------------------------------------------------------ */
+
+/**
+ *  idle        – nothing typed or submitted for longer than this student usually needs
+ *  second_miss – two wrong answers on the same task
+ *  hesitating  – the answer was rewritten several times but never submitted
+ */
+export type NudgeTrigger = 'idle' | 'second_miss' | 'hesitating';
+
+export interface Nudge {
+  trigger: NudgeTrigger;
+  text: string;
+  /** The one-tap help offered with the message. */
+  offer: 'hint' | 'explainer';
+}
+
+/**
+ * How long to wait before offering help. Scales with the student's own pace
+ * (a slow, careful worker is not "stuck" after 30 s) and is shorter in calm
+ * mode, where waiting alone with a task is what hurts.
+ */
+export function idleThresholdMs(medianResponseMs: number | null | undefined, support: SupportMode): number {
+  const base = medianResponseMs ? Math.min(60_000, Math.max(25_000, medianResponseMs * 1.6)) : 35_000;
+  return support === 'encouragement' ? Math.max(20_000, base * 0.75) : base;
+}
+
+export function proactiveNudge(trigger: NudgeTrigger, ctx: TutorContext): Nudge {
+  const { support, locale, task } = ctx;
+  const offer: Nudge['offer'] = ctx.hintLevel < task.hints.length ? 'hint' : 'explainer';
+  const mis = ctx.lastMisconception;
+  let text: LocalizedText;
+
+  if (trigger === 'second_miss') {
+    if (mis?.kind === 'slip')
+      text = L(
+        'Your method looks right, the slip is in the details. Go through your last step slowly, one sign and one number at a time.',
+        'Dein Weg stimmt, der Fehler steckt im Detail. Geh deinen letzten Schritt langsam durch, Vorzeichen für Vorzeichen, Zahl für Zahl.',
+      );
+    else if (mis)
+      text = L(
+        'I think I can see what is happening: the same idea tripped you up twice. Shall we look at it together before your last try?',
+        'Ich glaube, ich sehe, was passiert: Dieselbe Idee hat dich zweimal erwischt. Wollen wir sie vor deinem letzten Versuch zusammen anschauen?',
+      );
+    else if (support === 'encouragement')
+      text = L(
+        'Two tries is completely fine, this is how learning looks. Let’s take one small step together before the next one.',
+        'Zwei Versuche sind völlig in Ordnung, genau so sieht Lernen aus. Lass uns vor dem nächsten einen kleinen Schritt zusammen machen.',
+      );
+    else
+      text = L(
+        'Two tries and not there yet. Before the last one, take a pointer so you are not guessing.',
+        'Zwei Versuche und noch nicht am Ziel. Hol dir vor dem letzten einen Hinweis, damit du nicht raten musst.',
+      );
+  } else if (trigger === 'hesitating') {
+    text =
+      support === 'encouragement'
+        ? L(
+            'You have changed your answer a few times. You don’t need to be sure: a wrong try costs nothing here. Want to talk it through first?',
+            'Du hast deine Antwort ein paarmal geändert. Du musst nicht sicher sein: Ein falscher Versuch kostet hier nichts. Wollen wir erst darüber reden?',
+          )
+        : L(
+            'You keep rewriting your answer. Which part are you unsure about? I can help you check it.',
+            'Du schreibst deine Antwort immer wieder um. Bei welchem Teil bist du unsicher? Ich helfe dir beim Prüfen.',
+          );
+  } else if (support === 'encouragement') {
+    text = L(
+      'No rush at all. If you like, we take just the first small step together.',
+      'Ganz ohne Eile. Wenn du magst, machen wir nur den ersten kleinen Schritt zusammen.',
+    );
+  } else if (support === 'worked_example' || support === 'visual') {
+    text = L(
+      'This one uses an idea that is still new for you. Want a pointer for where to start?',
+      'Diese Aufgabe nutzt eine Idee, die für dich noch neu ist. Möchtest du einen Hinweis, wo du anfangen kannst?',
+    );
+  } else {
+    text = L(
+      'Stuck on this one? I can give you a small pointer without spoiling the answer.',
+      'Hängst du hier fest? Ich gebe dir einen kleinen Hinweis, ohne die Lösung zu verraten.',
+    );
+  }
+
+  return { trigger, text: text[locale], offer };
+}
+
 const has = (text: string, ...patterns: RegExp[]) => patterns.some((p) => p.test(text));
 
 /**

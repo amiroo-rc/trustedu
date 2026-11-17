@@ -54,4 +54,4 @@ export class HttpLearnerModel implements LearnerModel {
 }
 
 export { estimateLearnerState } from './estimate';
-export { selectNextTask, targetDifficulty, type TaskChoice } from './policy';
+export * from './policy';

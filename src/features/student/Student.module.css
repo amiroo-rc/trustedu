@@ -188,3 +188,24 @@
   display: flex;
   justify-content: center;
 }
+
+/* ---------- today's plan ---------- */
+.plan {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 2px 0;
+}
+
+.planItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: 14px;
+  border: 1px solid color-mix(in srgb, hsl(var(--hue) 60% 45%) 35%, var(--border));
+  background: color-mix(in srgb, hsl(var(--hue) 60% 45%) 9%, transparent);
+}

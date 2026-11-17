@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { SKILLS, SKILLS_BY_ID } from '@/content';
 import type { SkillId } from '@/domain/types';
 import { useI18n } from '@/i18n';
 import { useStudentInsights } from '@/services/hooks';
 import { useServices } from '@/services/ServicesProvider';
+import { planSession, type TaskReason } from '@/services/learner-model';
 import { BKT_PARAMS } from '@/services/learner-model/estimate';
 import { Badge, Button, ButtonLink, Icon, Ring, cx } from '@/ui';
 import s from './Student.module.css';
@@ -17,7 +18,18 @@ export function StudentHome() {
 
   const mastery = (id: SkillId) => snapshot?.mastery[id] ?? BKT_PARAMS.pInit;
   const practised = (id: SkillId) => snapshot?.mastery[id] !== undefined;
-  const focus: SkillId = snapshot?.recommendation.focusSkill ?? 'fractions';
+  // The session TrustEdu would run right now, grouped by topic for the preview.
+  const plan = useMemo(() => planSession(snapshot), [snapshot]);
+  const planGroups = useMemo(() => {
+    const groups = new Map<SkillId, { skill: SkillId; count: number; reason: TaskReason }>();
+    for (const slot of plan.slots) {
+      const g = groups.get(slot.skill);
+      if (g) g.count += 1;
+      else groups.set(slot.skill, { skill: slot.skill, count: 1, reason: slot.reason });
+    }
+    return [...groups.values()].sort((a, b) => b.count - a.count);
+  }, [plan]);
+  const focus: SkillId = plan.focus;
   const focusSkill = SKILLS_BY_ID[focus];
   const support = snapshot?.recommendation.support ?? 'standard';
   const tasksDone = snapshot?.stats.tasks ?? 0;
@@ -44,11 +56,24 @@ export function StudentHome() {
               {t('student.home.startHere')}
             </Badge>
             <h2 id="next-title" className="display">
-              <span aria-hidden>{focusSkill.emoji}</span> {pick(focusSkill.name)}
+              {t('student.home.todayTitle')}
             </h2>
-            <p className="muted">{t(`student.home.support.${support}`)}</p>
+            <ul className={s.plan}>
+              {planGroups.map((g) => (
+                <li key={g.skill} className={s.planItem} style={{ ['--hue' as string]: SKILLS_BY_ID[g.skill].hue }}>
+                  <span aria-hidden>{SKILLS_BY_ID[g.skill].emoji}</span>
+                  <strong>
+                    {g.count} × {pick(SKILLS_BY_ID[g.skill].name)}
+                  </strong>
+                  {plan.kind === 'adaptive' && <span className="tiny subtle">{t(`student.home.planReason.${g.reason}`)}</span>}
+                </li>
+              ))}
+            </ul>
+            <p className="muted">
+              {t(`student.home.planKind.${plan.kind}`, { focus: pick(focusSkill.name) })} {plan.kind === 'adaptive' && t(`student.home.support.${support}`)}
+            </p>
             <div className="row wrap" style={{ gap: 10, marginTop: 8 }}>
-              <ButtonLink to={`/student/practice/${focus}`} variant="primary" size="lg" iconRight="arrowRight">
+              <ButtonLink to="/student/practice/mix" variant="primary" size="lg" iconRight="arrowRight">
                 {t('student.home.start')}
               </ButtonLink>
               <span className="small subtle row" style={{ gap: 6 }}>

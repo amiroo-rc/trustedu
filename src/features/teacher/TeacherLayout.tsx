@@ -3,6 +3,7 @@ import { useI18n } from '@/i18n';
 import { useTeacherOverview } from '@/services/hooks';
 import { Icon, cx } from '@/ui';
 import { STATE_META } from '../shared/states';
+import { LiveAlerts } from './LiveAlerts';
 import { needingAttention } from './stats';
 import s from './TeacherLayout.module.css';
 
@@ -60,6 +61,7 @@ export function TeacherLayout() {
         </nav>
       </aside>
       <div className={s.content}>
+        <LiveAlerts classes={classes} />
         <Outlet />
       </div>
     </div>

@@ -6,8 +6,9 @@ import type { EventPayload, LearnerSnapshot, Misconception, SkillId, Task } from
 import { useI18n } from '@/i18n';
 import { checkAnswer, formatExpected } from '@/lib/answers';
 import { useStudentInsights } from '@/services/hooks';
-import { selectNextTask, type TaskChoice } from '@/services/learner-model';
+import { SESSION_LENGTH, nextTaskInSession, planSession, type SessionPlan, type TaskChoice } from '@/services/learner-model';
 import { useServices } from '@/services/ServicesProvider';
+import { idleThresholdMs, proactiveNudge, type Nudge, type NudgeTrigger } from '@/services/tutor';
 import { Badge, Button, Icon, MathText, cx } from '@/ui';
 import { TaskVisual } from '../shared/TaskVisual';
 import { ExplainerPlayer } from './ExplainerPlayer';
@@ -15,7 +16,6 @@ import { SessionSummary, type TaskResult } from './SessionSummary';
 import { TutorDrawer } from './TutorDrawer';
 import s from './Practice.module.css';
 
-export const SESSION_LENGTH = 6;
 const MAX_ATTEMPTS = 3;
 
 type Phase = 'answering' | 'solved' | 'revealed';
@@ -26,11 +26,13 @@ type Feedback =
 
 export function PracticePage() {
   const { skillId } = useParams();
+  // "mix" is the session TrustEdu plans across all topics.
+  if (skillId === 'mix') return <PracticeSession key="mix" skill={null} />;
   if (!skillId || !(skillId in SKILLS_BY_ID)) return <Navigate to="/student" replace />;
   return <PracticeSession key={skillId} skill={skillId as SkillId} />;
 }
 
-function PracticeSession({ skill }: { skill: SkillId }) {
+function PracticeSession({ skill }: { skill: SkillId | null }) {
   const i18n = useI18n();
   const { t, pick, pct } = i18n;
   const navigate = useNavigate();
@@ -53,16 +55,23 @@ function PracticeSession({ skill }: { skill: SkillId }) {
   const [whyOpen, setWhyOpen] = useState(false);
   const [shakeKey, setShakeKey] = useState(0);
   const [finished, setFinished] = useState(false);
+  const [nudge, setNudge] = useState<Nudge | null>(null);
+  const [tutorIntro, setTutorIntro] = useState<string | null>(null);
 
   const startSnapshot = useRef<LearnerSnapshot | null>(null);
   const timing = useRef({ attemptStart: Date.now(), firstInput: null as number | null, edits: 0, videoSeen: false });
+  const plan = useRef<SessionPlan | null>(null);
+  /** The recognised mistake on the current task, to be tested again next. */
+  const followUp = useRef<{ task: Task; misconceptionId: string } | null>(null);
+  const followedUp = useRef(new Set<string>());
+  const lastActivity = useRef(Date.now());
+  const nudged = useRef(new Set<NudgeTrigger>());
   const inputRef = useRef<HTMLInputElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
 
   const task: Task | null = choice?.task ?? null;
   const done = finished;
   const support = snapshot?.recommendation.support ?? 'standard';
-  const skillMeta = SKILLS_BY_ID[skill];
 
   const solvedEver = useMemo(
     () => new Set(events.filter((e) => e.type === 'answer_submitted' && e.correct).map((e) => e.taskId)),
@@ -86,6 +95,10 @@ function PracticeSession({ skill }: { skill: SkillId }) {
       setFeedback(null);
       setLastMisconception(undefined);
       setWhyOpen(false);
+      setNudge(null);
+      setTutorIntro(null);
+      nudged.current = new Set();
+      lastActivity.current = Date.now();
       setShowVisual(!!next.task.visual && (next.support === 'worked_example' || next.support === 'visual' || next.task.difficulty === 1));
       timing.current = { attemptStart: Date.now(), firstInput: null, edits: 0, videoSeen: false };
       void log({ type: 'task_shown' }, next.task);
@@ -98,9 +111,55 @@ function PracticeSession({ skill }: { skill: SkillId }) {
   useEffect(() => {
     if (loading || choice || done) return;
     startSnapshot.current = snapshot;
-    const first = selectNextTask(skill, snapshot, new Set(), solvedEver);
+    plan.current = planSession(snapshot, skill ?? undefined);
+    const first = nextTaskInSession(plan.current, snapshot, {
+      index: 0,
+      seen: new Set(),
+      solvedEver,
+      missStreak: 0,
+      lastReason: null,
+      pendingFollowUp: null,
+    });
     if (first) present(first);
   }, [loading, choice, done, snapshot, skill, solvedEver, present]);
+
+  /** The tutor speaks first. Each trigger fires at most once per task. */
+  const offerNudge = useCallback(
+    (trigger: NudgeTrigger, now?: { attempts: number; misconception?: Misconception }) => {
+      const current = choice?.task;
+      if (!current || nudged.current.has(trigger)) return;
+      nudged.current.add(trigger);
+      const next = proactiveNudge(trigger, {
+        task: current,
+        locale: i18n.locale,
+        hintLevel,
+        attempts: now?.attempts ?? attempts,
+        solved: false,
+        lastMisconception: now ? now.misconception : lastMisconception,
+        support: snapshot?.recommendation.support ?? 'standard',
+      });
+      setNudge(next);
+      void log({ type: 'tutor_message', role: 'tutor', text: next.text }, current);
+    },
+    [choice, i18n.locale, hintLevel, attempts, lastMisconception, snapshot, log],
+  );
+
+  // Watch for a student who is stuck: a long pause, or an answer rewritten again and again.
+  const idleLimit = idleThresholdMs(snapshot?.stats.medianResponseMs, snapshot?.recommendation.support ?? 'standard');
+  useEffect(() => {
+    if (!choice || done || phase !== 'answering' || videoOpen || tutorOpen || nudge) return;
+    lastActivity.current = Date.now();
+    const id = window.setInterval(() => {
+      if (document.hidden) {
+        lastActivity.current = Date.now();
+        return;
+      }
+      const idle = Date.now() - lastActivity.current;
+      if (timing.current.edits >= 4 && idle > 6000) offerNudge('hesitating');
+      else if (idle > idleLimit) offerNudge('idle');
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [choice, done, phase, videoOpen, tutorOpen, nudge, idleLimit, offerNudge]);
 
   useEffect(() => {
     if (phase !== 'answering') nextRef.current?.focus({ preventScroll: true });
@@ -117,12 +176,30 @@ function PracticeSession({ skill }: { skill: SkillId }) {
       setFinished(true);
       return;
     }
-    const next = selectNextTask(skill, snapshot, new Set(seen), solvedEver);
-    if (next) present(next);
+    if (!plan.current) return;
+    let missStreak = 0;
+    for (let i = all.length - 1; i >= 0 && !all[i].solved; i--) missStreak += 1;
+    const pending = followUp.current && !followedUp.current.has(followUp.current.misconceptionId) ? followUp.current : null;
+    const next = nextTaskInSession(plan.current, snapshot, {
+      index: all.length,
+      seen: new Set(seen),
+      solvedEver,
+      missStreak,
+      lastReason: choice?.reason ?? null,
+      pendingFollowUp: pending,
+    });
+    if (!next) return;
+    // An easy task in between keeps the follow-up waiting for the task after it.
+    if (next.reason !== 'confidence') {
+      if (next.reason === 'followup' && pending) followedUp.current.add(pending.misconceptionId);
+      followUp.current = null;
+    }
+    present(next);
   };
 
   const onInput = (e: ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
+    lastActivity.current = Date.now();
     if (timing.current.firstInput === null) timing.current.firstInput = Date.now();
     if (value.length < answer.length) timing.current.edits += 1;
     setAnswer(value);
@@ -131,6 +208,7 @@ function PracticeSession({ skill }: { skill: SkillId }) {
 
   const insert = (text: string) => {
     const el = inputRef.current;
+    lastActivity.current = Date.now();
     if (timing.current.firstInput === null) timing.current.firstInput = Date.now();
     const start = el?.selectionStart ?? answer.length;
     const end = el?.selectionEnd ?? answer.length;
@@ -152,6 +230,8 @@ function PracticeSession({ skill }: { skill: SkillId }) {
       return;
     }
     const now = Date.now();
+    lastActivity.current = now;
+    setNudge(null);
     const attemptNo = attempts + 1;
     const correct = check.status === 'correct';
     void log(
@@ -172,18 +252,22 @@ function PracticeSession({ skill }: { skill: SkillId }) {
     const videoSeen = timing.current.videoSeen;
     timing.current = { attemptStart: now, firstInput: null, edits: 0, videoSeen };
 
+    const base = { taskId: task.id, skill: task.skill, reason: choice?.reason ?? 'focus', hints: hintLevel } as const;
     if (correct) {
       setPhase('solved');
       setFeedback({ kind: 'correct', praise: Math.floor(Math.random() * 4) + 1 });
-      finishTask({ taskId: task.id, firstTry: attemptNo === 1 && hintLevel === 0 && !videoSeen, solved: true, skipped: false, hints: hintLevel });
+      const firstTry = attemptNo === 1 && hintLevel === 0 && !videoSeen;
+      finishTask({ ...base, firstTry, solved: true, skipped: false, fixedMistake: choice?.reason === 'followup' && firstTry });
     } else {
       setLastMisconception(check.misconception);
+      if (check.misconception) followUp.current = { task, misconceptionId: check.misconception.id };
       setFeedback({ kind: 'incorrect', misconception: check.misconception });
       setShakeKey((k) => k + 1);
       if (attemptNo >= MAX_ATTEMPTS) {
         setPhase('revealed');
-        finishTask({ taskId: task.id, firstTry: false, solved: false, skipped: false, hints: hintLevel });
+        finishTask({ ...base, firstTry: false, solved: false, skipped: false });
       } else {
+        if (attemptNo === 2) offerNudge('second_miss', { attempts: attemptNo, misconception: check.misconception });
         requestAnimationFrame(() => inputRef.current?.select());
       }
     }
@@ -192,6 +276,8 @@ function PracticeSession({ skill }: { skill: SkillId }) {
   const showHint = () => {
     if (!task || hintLevel >= task.hints.length) return;
     const level = hintLevel + 1;
+    lastActivity.current = Date.now();
+    setNudge(null);
     setHintLevel(level);
     void log({ type: 'hint_requested', level }, task);
   };
@@ -199,6 +285,7 @@ function PracticeSession({ skill }: { skill: SkillId }) {
   const openVideo = () => {
     if (!task) return;
     timing.current.videoSeen = true;
+    setNudge(null);
     void log({ type: 'explanation_viewed', mode: 'video' }, task);
     setVideoOpen(true);
   };
@@ -206,7 +293,15 @@ function PracticeSession({ skill }: { skill: SkillId }) {
   const skip = () => {
     if (!task) return;
     void log({ type: 'task_skipped' }, task);
-    const all = finishTask({ taskId: task.id, firstTry: false, solved: false, skipped: true, hints: hintLevel });
+    const all = finishTask({
+      taskId: task.id,
+      skill: task.skill,
+      reason: choice?.reason ?? 'focus',
+      firstTry: false,
+      solved: false,
+      skipped: true,
+      hints: hintLevel,
+    });
     goNext(all);
   };
 
@@ -216,6 +311,15 @@ function PracticeSession({ skill }: { skill: SkillId }) {
     setResults([]);
     setSeen([]);
     setChoice(null);
+    plan.current = null;
+    followUp.current = null;
+    followedUp.current = new Set();
+  };
+
+  const talkToTutor = () => {
+    setTutorIntro(nudge?.text ?? null);
+    setNudge(null);
+    setTutorOpen(true);
   };
 
   /* ------------------------------------------------------------------ */
@@ -223,7 +327,8 @@ function PracticeSession({ skill }: { skill: SkillId }) {
   if (done) {
     return (
       <SessionSummary
-        skill={skill}
+        skill={plan.current?.focus ?? skill ?? 'fractions'}
+        mixed={skill === null}
         results={results}
         before={startSnapshot.current}
         after={snapshot}
@@ -241,6 +346,7 @@ function PracticeSession({ skill }: { skill: SkillId }) {
     );
   }
 
+  const skillMeta = SKILLS_BY_ID[task.skill];
   const hintsLeft = task.hints.length - hintLevel;
   const position = results.length + (phase === 'answering' ? 1 : 0);
 
@@ -283,6 +389,7 @@ function PracticeSession({ skill }: { skill: SkillId }) {
                 {t('student.practice.challenge')}
               </Badge>
             )}
+            {choice.reason !== 'focus' && <Badge tone="brand">{t(`student.practice.reason.${choice.reason}`)}</Badge>}
             <button type="button" className={s.why} aria-expanded={whyOpen} onClick={() => setWhyOpen((v) => !v)}>
               <Icon name="info" size={15} />
               {t('student.practice.whyThis')}
@@ -291,7 +398,8 @@ function PracticeSession({ skill }: { skill: SkillId }) {
 
           {whyOpen && (
             <p className={cx(s.whyText, 'animate-in')}>
-              {t('student.practice.whyText', { mastery: pct(choice.mastery), level: choice.target })} {t(`student.practice.whySupport.${choice.support}`)}
+              {t('student.practice.whyText', { mastery: pct(choice.mastery), level: choice.target })} {t(`student.practice.whyReason.${choice.reason}`)}{' '}
+              {t(`student.practice.whySupport.${choice.support}`)}
             </p>
           )}
 
@@ -428,6 +536,38 @@ function PracticeSession({ skill }: { skill: SkillId }) {
             )}
           </div>
 
+          {/* ------------------------- Tutor steps in ------------------------- */}
+          <div aria-live="polite">
+            {nudge && phase === 'answering' && (
+              <div className={cx(s.nudge, 'animate-in')} role="group" aria-label={t('student.practice.nudge.label')}>
+                <span className={s.nudgeAvatar} aria-hidden>
+                  <Icon name="sparkles" size={17} />
+                </span>
+                <div className={s.nudgeBody}>
+                  <p className="tiny subtle">{t('student.practice.nudge.label')}</p>
+                  <p>{nudge.text}</p>
+                  <div className={s.nudgeActions}>
+                    {nudge.offer === 'hint' ? (
+                      <Button size="sm" variant="primary" icon="lightbulb" onClick={showHint}>
+                        {t('student.practice.nudge.hint')}
+                      </Button>
+                    ) : (
+                      <Button size="sm" variant="primary" icon="play" onClick={openVideo}>
+                        {t('student.practice.nudge.explainer')}
+                      </Button>
+                    )}
+                    <Button size="sm" variant="soft" icon="chat" onClick={talkToTutor}>
+                      {t('student.practice.nudge.talk')}
+                    </Button>
+                    <Button size="sm" variant="ghost" onClick={() => setNudge(null)}>
+                      {t('student.practice.nudge.dismiss')}
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
           {/* ------------------------- Card footer ------------------------- */}
           <div className={s.cardFoot}>
             {phase === 'answering' ? (
@@ -481,6 +621,7 @@ function PracticeSession({ skill }: { skill: SkillId }) {
         context={{ task, locale: i18n.locale, hintLevel, attempts, solved: phase === 'solved', lastMisconception, support }}
         onMessage={(role, text) => void log({ type: 'tutor_message', role, text }, task)}
         onHintRevealed={showHint}
+        intro={tutorIntro}
       />
     </div>
   );

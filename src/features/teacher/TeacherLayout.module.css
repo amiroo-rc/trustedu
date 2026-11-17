@@ -159,3 +159,98 @@
   height: 9px;
   border-radius: 50%;
 }
+
+/* ---------- Happening now ---------- */
+.alerts {
+  margin-top: 20px;
+  padding: 14px 16px 8px;
+  border-color: color-mix(in srgb, var(--brand) 30%, var(--border));
+}
+
+.alertsHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 6px;
+}
+
+.alertsHead h2 {
+  font-size: 16px;
+}
+
+.alertList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.alert {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+
+.alertIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 14%, transparent);
+}
+
+.alert_distress {
+  --tone: var(--state-anxiety);
+}
+
+.alert_repeated_miss,
+.alert_miss_streak {
+  --tone: var(--state-gap);
+}
+
+.alert_stuck {
+  --tone: var(--accent);
+}
+
+.alert_shared_mistake {
+  --tone: var(--brand);
+}
+
+.alertBody {
+  flex: 1;
+  min-width: 0;
+  font-size: 14.5px;
+}
+
+.alertTime {
+  flex: none;
+  white-space: nowrap;
+}
+
+.alertOpen {
+  flex: none;
+}
+
+.alertsMore {
+  padding: 6px 0 4px;
+}
+
+@media (max-width: 640px) {
+  .alert {
+    flex-wrap: wrap;
+  }
+
+  .alertBody {
+    flex-basis: calc(100% - 50px);
+  }
+
+  .alertTime {
+    margin-left: 46px;
+    margin-right: auto;
+  }
+}

@@ -108,11 +108,11 @@ const QUESTIONS = [
   'How do I know which side to move x to?',
 ];
 
-function wrongAnswer(task: Task, rnd: ReturnType<typeof prng>, preferSlip: number): { answer: string; kind?: 'concept' | 'slip' } {
+function wrongAnswer(task: Task, rnd: ReturnType<typeof prng>, preferSlip: number): { answer: string; kind?: 'concept' | 'slip'; id?: string } {
   const ms = task.misconceptions ?? [];
   const wantSlip = rnd.chance(preferSlip);
   const match = ms.find((m) => (wantSlip ? m.kind === 'slip' : m.kind === 'concept')) ?? (rnd.chance(0.6) ? ms[0] : undefined);
-  if (match) return { answer: match.answers[0], kind: match.kind };
+  if (match) return { answer: match.answers[0], kind: match.kind, id: match.id };
   const expected = task.answer.kind === 'fraction' ? task.answer.num / task.answer.den : task.answer.value;
   return { answer: String(Math.round((expected + rnd.pick([-3, -2, -1, 1, 2, 5])) * 100) / 100) };
 }
@@ -189,7 +189,7 @@ function simulateStudent(
         firstInputMs: Math.max(300, Math.round(firstInput)),
         attemptNo: 1,
         edits: rnd.int(...spec.edits),
-        misconceptionId: undefined,
+        misconceptionId: w?.id,
         misconceptionKind: w?.kind,
         at: clock,
       });
@@ -224,6 +224,7 @@ function simulateStudent(
             firstInputMs: 2000,
             attemptNo: attempt,
             edits: rnd.int(...spec.edits),
+            misconceptionId: w2?.id,
             misconceptionKind: w2?.kind,
             at: clock,
           });

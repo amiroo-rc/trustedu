@@ -12,9 +12,11 @@ interface Props {
   context: TutorContext;
   onMessage: (role: 'student' | 'tutor', text: string) => void;
   onHintRevealed: () => void;
+  /** A message the tutor already said outside the drawer (a nudge); the chat continues from it. */
+  intro?: string | null;
 }
 
-export function TutorDrawer({ open, onClose, context, onMessage, onHintRevealed }: Props) {
+export function TutorDrawer({ open, onClose, context, onMessage, onHintRevealed, intro }: Props) {
   const { t } = useI18n();
   const { tutor } = useServices();
   const [messages, setMessages] = useState<ChatMessage[]>(() => [{ id: 'hello', role: 'tutor', text: t('student.tutor.hello') }]);
@@ -24,6 +26,15 @@ export function TutorDrawer({ open, onClose, context, onMessage, onHintRevealed 
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!intro) return;
+    setMessages((m) => {
+      if (m.some((x) => x.text === intro)) return m;
+      const said: ChatMessage = { id: createId('m'), role: 'tutor', text: intro };
+      return m.length === 1 && m[0].id === 'hello' ? [said] : [...m, said];
+    });
+  }, [intro]);
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' });
