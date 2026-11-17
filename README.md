@@ -4,6 +4,8 @@ A working prototype of the TrustEdu web app: students solve maths tasks with hin
 
 > Every student struggles differently. One is missing knowledge, another is anxious, another doesn't notice their own mistakes. The same wrong answer needs a different response.
 
+**Live demo:** https://trustedu.vercel.app · **Design system:** https://trustedu.vercel.app/design-system
+
 ## Try it
 
 ```bash
